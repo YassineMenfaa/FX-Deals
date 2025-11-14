@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FX Deals Import</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Import FX Deals CSV</h1>
+<form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" id="fileInput" name="file" />
+    <button type="button" onclick="uploadFile()">Importer</button>
+</form>
+
+<div id="result" class="card"></div>
+
+<script src="script.js">
+    async function uploadFile() {
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert("Veuillez sélectionner un fichier CSV avant d'importer.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch("/api/deals/import", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error("Erreur serveur : " + response.status);
+            }
+
+            const result = await response.json();
+            document.getElementById("result").textContent = JSON.stringify(result, null, 2);
+        } catch (error) {
+            document.getElementById("result").textContent = "❌ Erreur : " + error.message;
+        }
+    }
+</script>
+</body>
+</html>
